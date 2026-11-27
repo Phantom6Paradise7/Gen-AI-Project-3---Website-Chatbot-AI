@@ -1,29 +1,39 @@
-# AETHER AI — 3D GPU Galaxy Morphing & Gemini Observatory
+# AETHER AI — Python 3D Galaxy Morphing & Gemini Chatbot
 
-An immersive Next.js 3D galaxy website built with **Three.js**, **React Three Fiber**, custom **GLSL particle morphing shaders**, **Framer Motion**, and **Aether**—a multi-turn **Gemini** astrophysics chatbot.
+An immersive 3D galaxy website powered by a **Python Flask** backend, **Three.js + custom GLSL GPU particle morphing shaders**, scroll-synchronized space journey choreography, and **Aether**—a multi-turn **Gemini 4 Hydrogen** chatbot.
 
-## Features
+## Project Structure
 
-- **GPU Particle Morphing (`uMorph`)**: 52,000 star particles (28,000 adaptive on lower-core/mobile devices) and 3,000 volumetric nebula cloud sprites interpolate positions and RGB colors directly in GLSL vertex/fragment shaders between **Galaxy I (Spiral Nexus)** and **Galaxy II (Bipolar Nebula Rift & Exoplanet Horizon)**.
-- **Scroll Sync & Manual Control**: Synchronizes particle morphing and camera trajectories with scroll progress across the Cinematic Space Journey, plus a manual **MORPH GALAXY** toggle and **Resume Scroll Sync** control.
-- **Aether AI Chatbot**: Responsive glassmorphism drawer powered by `@google/genai` (`gemini-4-hydrogen` Interactions API) with SSE streaming, multi-turn context (`previous_interaction_id` + history fallback), live galaxy telemetry context, and server-side `GEMINI_API_KEY`.
-- **Resilience & Accessibility**: WebGL capability detection, `WebGLErrorBoundary`, interactive 2D Canvas + dual-image cosmic fallback, `prefers-reduced-motion` support + manual Motion toggle, and loading/error states.
+- `app.py` — Flask server (`/`, `GET /api/chat`, `POST /api/chat` SSE streaming)
+- `gemini_service.py` — Server-side `google-genai` integration (`GEMINI_API_KEY`, multi-turn `previous_interaction_id` + `history` fallback)
+- `galaxy_config.py` — Cosmic sectors, space journey chapters, and starter prompts
+- `templates/index.html` — Responsive single-page observatory UI with glassmorphism Aether chat drawer
+- `static/js/galaxy.js` — Three.js + GLSL GPU particle morphing engine (`52,000` stars + `3,000` nebula clouds + WebGL 2D Canvas fallback)
+- `static/js/app.js` — Scroll-coupled morph sync, `MORPH GALAXY` toggle, reduced-motion support, and streaming Aether chat client
+- `static/css/style.css` — Deep-space black, electric blue, violet, and cyan glassmorphic styling
+- `static/images/` — Galaxy I & Galaxy II visual assets for sector previews and WebGL fallback
 
-## Getting Started
+## Run Locally
 
-1. Install dependencies:
+1. Create and activate a virtual environment:
    ```bash
-   npm install
+   python3 -m venv venv
+   source venv/bin/activate
    ```
 
-2. Create `.env.local` (see `.env.example`):
+2. Install dependencies:
    ```bash
-   GEMINI_API_KEY=your_gemini_api_key_here
+   pip install -r requirements.txt
    ```
 
-3. Run the development server:
+3. Set `GEMINI_API_KEY` in `.env.local` (see `.env.example`) or export it:
    ```bash
-   npm run dev
+   export GEMINI_API_KEY=your_gemini_api_key_here
    ```
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser.
+4. Start the Flask server:
+   ```bash
+   python app.py
+   ```
+
+5. Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.

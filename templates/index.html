@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AETHER AI | 3D GPU Particle Morphing Galaxy &amp; Gemini Observatory</title>
+  <meta name="description" content="Immersive 3D galaxy website powered by Python Flask, Three.js, GLSL GPU particle morphing, and Aether—a Gemini-powered astrophysics chatbot.">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Loading cosmic observatory">
+    <div class="loader-orb">
+      <div class="loader-ping"></div>
+      <div class="loader-ring"></div>
+      <div class="loader-core"></div>
+    </div>
+    <p class="loader-title">AETHER AI OBSERVATORY</p>
+    <p class="loader-sub">Compiling GLSL particle morph shaders...</p>
+  </div>
+
+  <!-- Background 3D WebGL Canvas / 2D Cosmic Fallback Layer -->
+  <div id="galaxy-viewport" class="galaxy-viewport" aria-hidden="true">
+    <div id="fallback-backdrop" class="fallback-backdrop hidden">
+      <div id="fallback-img-1" class="fallback-img fallback-img-1"></div>
+      <div id="fallback-img-2" class="fallback-img fallback-img-2"></div>
+      <canvas id="fallback-canvas" class="fallback-canvas"></canvas>
+    </div>
+    <div class="cosmic-vignette"></div>
+  </div>
+
+  <!-- Responsive Glassmorphic Navbar -->
+  <header class="site-header">
+    <nav class="navbar glass-panel" aria-label="Primary navigation">
+      <a href="#hero" class="brand">
+        <span class="brand-icon" aria-hidden="true">&#9678;</span>
+        <span class="brand-text">AETHER <span class="text-cyan">AI</span></span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#hero">Observatory</a>
+        <a href="#explore">Explore</a>
+        <a href="#journey">Space Journey</a>
+        <a href="#aether-ai">Aether AI</a>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" id="motion-toggle-btn" class="pill-btn" aria-pressed="false" data-testid="motion-toggle-btn">
+          <span class="dot dot-cyan" id="motion-dot"></span>
+          <span id="motion-label">Motion</span>
+        </button>
+
+        <button type="button" id="nav-morph-pill" class="pill-btn pill-violet">
+          <span class="dot dot-cyan"></span>
+          <span id="nav-morph-text">G1 · 0%</span>
+        </button>
+
+        <button type="button" id="nav-aether-btn" class="primary-pill">
+          <span>&#10022; Aether</span>
+        </button>
+      </div>
+
+      <button type="button" id="mobile-menu-toggle" class="mobile-toggle" aria-expanded="false" aria-label="Toggle navigation menu" data-testid="mobile-menu-toggle">
+        &#9776;
+      </button>
+    </nav>
+
+    <div id="mobile-drawer" class="mobile-drawer glass-panel hidden">
+      <a href="#hero" class="mobile-link">Observatory</a>
+      <a href="#explore" class="mobile-link">Explore</a>
+      <a href="#journey" class="mobile-link">Space Journey</a>
+      <a href="#aether-ai" class="mobile-link">Aether AI</a>
+      <div class="mobile-drawer-actions">
+        <button type="button" id="mobile-morph-btn" class="pill-btn pill-cyan">MORPH GALAXY</button>
+        <button type="button" id="mobile-motion-btn" class="pill-btn">Motion: Full</button>
+        <button type="button" id="mobile-aether-btn" class="primary-pill full-width">Launch Aether AI Chat</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Hero Section -->
+    <section id="hero" class="hero-section">
+      <div class="container hero-top-bar">
+        <div class="telemetry-pill glass-panel">
+          <span id="hero-galaxy-dot" class="dot dot-cyan"></span>
+          <span id="hero-galaxy-label">GALAXY I · SPIRAL NEXUS</span>
+          <span class="sep">|</span>
+          <span class="text-cyan" id="hero-morph-label">MORPH 0%</span>
+        </div>
+
+        <div class="telemetry-pill glass-panel">
+          <span class="text-cyan" id="renderer-status">52k GPU Particles</span>
+          <span class="sep">·</span>
+          <span class="text-violet" id="fps-readout">60 FPS</span>
+        </div>
+      </div>
+
+      <div class="container hero-center">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-line"></span>
+            GPU PARTICLE MORPHING · GEMINI 4 INTELLIGENCE
+          </p>
+
+          <h1 class="hero-title">
+            Where <span class="gradient-text">Galaxies Morph</span> in Real-Time Space.
+          </h1>
+
+          <p class="hero-subtitle">
+            Witness <span id="particle-count-text">52,000</span> stellar particles and volumetric nebula clouds transform seamlessly on the GPU from a logarithmic spiral nexus into a bipolar cosmic singularity—guided by <span class="text-cyan-light">Aether</span>, your multi-turn Gemini astrophysics companion.
+          </p>
+
+          <div class="hero-ctas">
+            <button type="button" id="hero-morph-btn" class="morph-btn" data-testid="morph-galaxy-btn">
+              <span>&#10023; MORPH GALAXY</span>
+              <span class="badge" id="hero-morph-dir">I &rarr; II</span>
+            </button>
+
+            <a href="#journey" class="secondary-btn">Start Space Journey &darr;</a>
+
+            <button type="button" id="hero-ask-btn" class="violet-btn">&#10022; Ask Aether</button>
+          </div>
+
+          <div class="sync-row">
+            <span>SYNC MODE: <strong id="sync-mode-label" class="text-cyan">Scroll Coupled</strong></span>
+            <button type="button" id="resume-scroll-btn" class="mini-pill hidden">
+              &#8634; Resume Scroll Sync
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="container hero-bottom-bar">
+        <div class="morph-gauge">
+          <div class="gauge-labels">
+            <span>Galaxy I</span>
+            <span id="gauge-pct" class="text-cyan">0%</span>
+            <span>Galaxy II</span>
+          </div>
+          <div class="gauge-track">
+            <div id="gauge-fill" class="gauge-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <a href="#explore" class="scroll-cue glass-panel">Scroll to Morph &darr;</a>
+      </div>
+    </section>
+
+    <!-- Universe Exploration Section -->
+    <section id="explore" class="section container">
+      <div class="section-header">
+        <div>
+          <p class="section-eyebrow text-cyan">UNIVERSE EXPLORATION</p>
+          <h2 class="section-title">Navigate Deep-Space Sectors</h2>
+        </div>
+        <p class="section-desc">
+          Select any sector to morph the live 3D particle simulation directly to that celestial formation, or interrogate Aether for astrophysical telemetry.
+        </p>
+      </div>
+
+      <div class="sectors-grid">
+        {% for sector in sectors %}
+        <article class="sector-card glass-panel {{ sector.accent }}" data-sector-id="{{ sector.id }}">
+          <div class="sector-head">
+            <div>
+              <span class="sector-code">{{ sector.code }}</span>
+              <h3 class="sector-name">{{ sector.name }}</h3>
+            </div>
+            <div class="sector-thumb">
+              <img src="{{ sector.image }}" alt="{{ sector.name }} cosmic formation" loading="lazy">
+            </div>
+          </div>
+
+          <p class="sector-summary">{{ sector.summary }}</p>
+
+          <div class="sector-metrics">
+            {% for metric in sector.metrics %}
+            <div>
+              <p class="metric-label">{{ metric.label }}</p>
+              <p class="metric-value">{{ metric.value }}</p>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="sector-actions">
+            <button
+              type="button"
+              class="btn-sector-morph"
+              data-target-morph="{{ sector.target_morph }}"
+              data-sector-id="{{ sector.id }}"
+              data-testid="focus-sector-{{ sector.id }}"
+            >
+              Morph to Sector
+            </button>
+            <button
+              type="button"
+              class="btn-sector-ask"
+              data-target-morph="{{ sector.target_morph }}"
+              data-sector-id="{{ sector.id }}"
+              data-prompt="{{ sector.prompt }}"
+            >
+              &#10022; Ask Aether
+            </button>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Cinematic Space Journey Section -->
+    <section id="journey" class="section container">
+      <div class="journey-intro">
+        <p class="section-eyebrow text-violet">CINEMATIC SPACE JOURNEY</p>
+        <h2 class="section-title">Scroll-Synchronized GPU Transformation</h2>
+        <p class="section-desc">
+          Scrolling through these four chapters continuously interpolates every particle's 3D coordinates, orbital velocity, and RGB spectrum inside the vertex shader—no crossfades, pure GPU geometry morphing.
+        </p>
+      </div>
+
+      <div class="journey-layout">
+        <div class="journey-sticky-col">
+          <div class="telemetry-console glass-panel">
+            <div class="console-top">
+              <span class="text-cyan console-tag">GPU MORPH TELEMETRY</span>
+              <span id="console-sync-badge" class="console-badge">SCROLL-SYNCED</span>
+            </div>
+
+            <div class="console-readout">
+              <div>
+                <p class="console-sub">CURRENT FORMATION</p>
+                <p id="console-formation" class="console-formation">Galaxy I · Spiral</p>
+              </div>
+              <div class="console-umorh-box">
+                <p class="console-sub">uMorph</p>
+                <p id="console-umorph" class="console-umorph">0.00</p>
+              </div>
+            </div>
+
+            <div class="console-progress">
+              <div class="gauge-labels">
+                <span>Spiral Nexus (0.00)</span>
+                <span id="console-pct">0%</span>
+                <span>Bipolar Rift (1.00)</span>
+              </div>
+              <div class="gauge-track gauge-track-lg">
+                <div id="console-fill" class="gauge-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="console-stage-box">
+              <div class="console-stage-head">
+                <span id="console-stage-title" class="text-violet">STAGE 01 · Galactic Equilibrium</span>
+                <span id="console-stage-range" class="console-range">0% - 25%</span>
+              </div>
+              <p id="console-stage-telemetry" class="console-code">pos = aPositionA · color = #22D3EE -&gt; #3B82F6</p>
+            </div>
+
+            <div class="console-buttons">
+              <button type="button" id="journey-morph-btn" class="morph-btn full-width">
+                &#10023; MORPH GALAXY
+              </button>
+              <button type="button" id="journey-sync-btn" class="secondary-btn hidden">
+                &#8634; Sync Scroll
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="journey-chapters">
+          {% for stage in journey_stages %}
+          <article
+            class="chapter-card glass-panel {% if loop.first %}is-active{% endif %}"
+            data-stage-index="{{ loop.index0 }}"
+            data-stage-title="STAGE {{ stage.step }} · {{ stage.title }}"
+            data-stage-range="{{ stage.range }}"
+            data-stage-telemetry="{{ stage.telemetry }}"
+          >
+            <div class="chapter-head">
+              <span class="chapter-step">&#10022; CHAPTER {{ stage.step }}</span>
+              <span class="chapter-range">{{ stage.range }}</span>
+            </div>
+            <h3 class="chapter-title">{{ stage.title }}</h3>
+            <p class="chapter-sub">{{ stage.subtitle }}</p>
+            <p class="chapter-desc">{{ stage.description }}</p>
+            <div class="chapter-code">{{ stage.telemetry }}</div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Introduction Section -->
+    <section id="aether-ai" class="section container">
+      <div class="ai-intro-card glass-panel">
+        <div class="ai-intro-grid">
+          <div>
+            <p class="section-eyebrow text-cyan">MEET AETHER · AI INTRODUCTION</p>
+            <h2 class="section-title">An AI Astrophysicist Inside the Simulation</h2>
+            <p class="section-desc">
+              Aether is a telemetry-aware cosmic intelligence built in Python with the Gemini Interactions API. Discuss galactic dynamics, ask how the GLSL particle morphing shaders compute curl trajectories, or explore exoplanetary horizons across multi-turn conversations.
+            </p>
+
+            <div class="ai-features">
+              <div class="ai-feature-box">
+                <h4>Multi-Turn Gemini Memory</h4>
+                <p>Powered by Gemini 4 Hydrogen with stateful interaction chaining for coherent cosmic dialogue.</p>
+              </div>
+              <div class="ai-feature-box">
+                <h4>Live Observatory Telemetry</h4>
+                <p>Aether reads your active galaxy phase, GPU morph percentage, and selected sector in real time.</p>
+              </div>
+              <div class="ai-feature-box">
+                <h4>Server-Side Key Security</h4>
+                <p>All inference streams securely through Python Flask while GEMINI_API_KEY remains server-side.</p>
+              </div>
+            </div>
+
+            <button type="button" id="launch-aether-intro-btn" class="primary-pill lg-pill" data-testid="launch-aether-intro-btn">
+              &#10022; Launch Aether Interface
+            </button>
+          </div>
+
+          <div class="ai-prompt-panel">
+            <p class="prompt-panel-label">DIRECT NEURAL QUERIES</p>
+            <p class="prompt-panel-sub">Click any transmission below to open Aether and stream a live Gemini response:</p>
+            <div class="prompt-list">
+              {% for prompt in starter_prompts[:3] %}
+              <button type="button" class="quick-topic-btn" data-prompt="{{ prompt }}">
+                <span>{{ prompt }}</span>
+                <span class="text-cyan">&#10022;</span>
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">&#9678;</span>
+          <span class="brand-text">AETHER <span class="text-cyan">AI</span></span>
+        </div>
+        <p class="footer-stack">Python Flask · Three.js · GLSL Particle Morphing · Gemini 4 Hydrogen</p>
+      </div>
+
+      <div class="footer-badges">
+        <span class="footer-pill">Renderer: <strong id="footer-renderer" class="text-cyan">WebGL GPU</strong></span>
+        <span class="footer-pill">Particles: <strong id="footer-particles" class="text-violet">52,000</strong></span>
+        <span class="footer-pill">Motion: <strong id="footer-motion">Full</strong></span>
+        <a href="#hero" class="footer-top-link">&uarr; Top</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Aether Chatbot Launcher -->
+  <button type="button" id="aether-chat-launcher" class="chat-launcher" aria-label="Open Aether AI Assistant" data-testid="aether-chat-launcher">
+    <span class="launcher-dot"></span>
+    <span>&#10022; Ask Aether</span>
+  </button>
+
+  <!-- Responsive Glassmorphism Aether Chatbot Panel -->
+  <aside id="aether-chat-panel" class="chat-panel glass-panel hidden" aria-label="Aether AI Cosmic Chatbot" data-testid="aether-chat-panel">
+    <div class="chat-top-bar"></div>
+    <div class="chat-header">
+      <div class="chat-identity">
+        <div class="chat-avatar" aria-hidden="true">&#9733;</div>
+        <div>
+          <div class="chat-title-row">
+            <h2>AETHER</h2>
+            <span id="chat-api-badge" class="api-badge">Gemini 4</span>
+          </div>
+          <p id="chat-telemetry-sub" class="chat-sub">Phase I · Spiral · 0% morphed</p>
+        </div>
+      </div>
+
+      <div class="chat-header-btns">
+        <button type="button" id="chat-clear-btn" title="Clear conversation" aria-label="Clear conversation">&#128465;</button>
+        <button type="button" id="chat-close-btn" title="Close Aether chat" aria-label="Close Aether chat" data-testid="aether-chat-close">&#10005;</button>
+      </div>
+    </div>
+
+    <div id="chat-key-warning" class="chat-warning hidden">
+      Server <code>GEMINI_API_KEY</code> is not configured yet. Add it to <code>.env.local</code> or export it in your shell for live Gemini responses.
+    </div>
+
+    <div id="chat-messages" class="chat-messages">
+      <div class="msg-row msg-assistant">
+        <div class="msg-bubble">
+          Greetings, Voyager. I am <strong>Aether</strong>, your Gemini-powered cosmic intelligence. Ask me about the <strong>Spiral Nexus</strong>, the <strong>Bipolar Nebula Rift</strong>, astrophysics, or the GPU shaders morphing this universe.
+        </div>
+      </div>
+    </div>
+
+    <div id="chat-error-strip" class="chat-error-strip hidden">
+      <span id="chat-error-text"></span>
+      <button type="button" id="chat-retry-btn" class="retry-btn">Retry</button>
+    </div>
+
+    <div id="chat-starter-chips" class="chat-chips">
+      {% for prompt in starter_prompts %}
+      <button type="button" class="chip-btn" data-prompt="{{ prompt }}">{{ prompt }}</button>
+      {% endfor %}
+    </div>
+
+    <form id="chat-form" class="chat-form">
+      <input
+        type="text"
+        id="chat-input"
+        placeholder="Ask Aether about the cosmos..."
+        autocomplete="off"
+        data-testid="aether-chat-input"
+      >
+      <button type="submit" id="chat-send-btn" aria-label="Send message" data-testid="aether-chat-send">&#10148;</button>
+    </form>
+  </aside>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
